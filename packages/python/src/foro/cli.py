@@ -1216,10 +1216,13 @@ def projects_access(
     path: Path = typer.Argument(Path("."), help="Linked repo directory (default: current)."),
     project: Optional[str] = typer.Option(None, "--project", help="Change this slug."),
     scopes: Optional[list[str]] = typer.Option(
-        None, "--scope", help="With oauth: a scope callers' tokens must carry. Repeatable."
+        None, "--scope", help="With oauth: scopes callers' tokens must carry. Repeatable; leaving it out requires none."
     ),
 ) -> None:
     """Require a bearer token or OAuth sign-in to call the server."""
+    mode = mode.lower()
+    # OAuth scopes are space-delimited (RFC 6749 3.3), so `--scope "read write"` means two scopes.
+    scopes = [s for arg in scopes or [] for s in arg.split()]
     # Agents drive this CLI, so opening a server to anyone takes a person's click in the dashboard.
     if mode == "none":
         typer.secho(
@@ -1241,7 +1244,7 @@ def projects_access(
         host, token, "PATCH", f"/api/projects/{slug}/auth-mode", "change access",
         workspace=workspace, body=body,
     )
-    typer.secho(f"✓ {slug} now uses {mode} auth; a running server restarts to apply it", fg=typer.colors.GREEN)
+    typer.secho(f"✓ {slug} now uses {mode} auth; a running server restarts if anything changed", fg=typer.colors.GREEN)
     if mode == "token":
         typer.echo("  its bearer token is in the dashboard under the project's settings")
 

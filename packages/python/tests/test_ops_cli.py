@@ -86,9 +86,9 @@ def test_window_filters_are_refused_where_they_would_be_ignored(logged_in, api):
 
 
 def test_access_sends_oauth_scopes(logged_in, api):
-    result = runner.invoke(app, ["projects", "access", "oauth", "--project", "p", "--scope", "read", "--scope", "write"])
+    result = runner.invoke(app, ["projects", "access", "OAuth", "--project", "p", "--scope", "read write", "--scope", "admin"])
     assert result.exit_code == 0, result.stdout
-    assert api[-1][::3] == ("PATCH", {"auth_mode": "oauth", "oauth_required_scopes": ["read", "write"]})
+    assert api[-1][::3] == ("PATCH", {"auth_mode": "oauth", "oauth_required_scopes": ["read", "write", "admin"]})
 
 
 def test_going_public_is_dashboard_only(logged_in, api):
