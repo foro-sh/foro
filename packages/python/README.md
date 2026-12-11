@@ -56,6 +56,8 @@ Install once with `uv tool install foro`, or run ad-hoc with
 | `foro projects create` | Create a project from a template (`--template --name`) or a repo (`--repo --branch`) |
 | `foro projects auto-deploy <on\|off>` | Deploy on every push to a repo project's branch, or only on request |
 | `foro projects access <token\|oauth>` | Require a bearer token or OAuth sign-in (`--scope` to require scopes); making a server public is dashboard-only |
+| `foro projects delete` | Permanently delete a project; type the slug back (or pass `--confirm <slug>`) |
+| `foro domain set <domain>` / `verify` / `remove` | Serve a project on a domain you own: prints the DNS records, checks them, or detaches it |
 | `foro templates` / `foro repos` | What `foro projects create` can start from |
 | `foro workspace <list\|use\|create\|rename>` | See, switch, create or rename workspaces |
 | `foro metrics` / `foro usage` / `foro sessions [id]` | Calls, errors and latency; callers by client and the plan cap; per-session call traces |

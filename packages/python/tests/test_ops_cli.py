@@ -26,11 +26,23 @@ def api(monkeypatch):
         ("GET", "/api/users/me"): ME,
         ("GET", "/api/repos"): [{"owner": "me", "name": "srv", "default_branch": "main"}],
         ("POST", "/api/projects/p/deployments/d1/rollback"): {"id": "d2", "status": "queued"},
-        ("GET", "/api/projects/p"): {"slug": "p", "url": "https://p.foro.sh"},
+        ("GET", "/api/projects/p"): {
+            "slug": "p", "url": "https://p.foro.sh",
+            "custom_domain": {"domain": "mcp.example.com", "status": "pending", "serving": False},
+        },
         ("GET", "/api/projects/p/logs?q=%22a%5C%22b%22"): {"lines": [{"line": "hit"}]},
         ("GET", "/api/projects/p/metrics/sessions/a%2Fb"): {"calls": []},
         ("PATCH", "/api/workspaces"): {"id": ME["workspaces"][1]["id"], "name": "Renamed"},
         ("PATCH", "/api/projects/p/auth-mode"): None,
+        ("DELETE", "/api/projects/p"): None,
+        ("PUT", "/api/projects/p/domain"): {
+            "domain": "mcp.example.com", "status": "pending",
+            "verification_record": "_foro.mcp.example.com", "verification_value": "abc", "serving": False,
+        },
+        ("POST", "/api/projects/p/domain/verify"): {
+            "domain": "mcp.example.com", "status": "failed",
+            "verification_record": "_foro.mcp.example.com", "verification_value": "abc", "serving": False,
+        },
     }
 
     def request(method, path, *, host, token=None, body=None, timeout=None, workspace=None):
@@ -96,3 +108,39 @@ def test_going_public_is_dashboard_only(logged_in, api):
     assert result.exit_code == 1
     assert "dashboard" in result.stdout
     assert not api
+
+
+def test_delete_needs_the_slug_typed_back(logged_in, api):
+    result = runner.invoke(app, ["projects", "delete", "--project", "p"], input="q\n")
+    assert result.exit_code == 1
+    assert not any(c[0] == "DELETE" for c in api)
+    result = runner.invoke(app, ["projects", "delete", "--project", "p"], input="p\n")
+    assert result.exit_code == 0, result.stdout
+    assert api[-1][:2] == ("DELETE", "/api/projects/p")
+
+
+def test_domain_set_prints_the_dns_records(logged_in, api):
+    result = runner.invoke(app, ["domain", "set", "mcp.example.com", "--project", "p"])
+    assert result.exit_code == 0, result.stdout
+    assert "TXT   _foro.mcp.example.com -> abc" in result.stdout
+    assert "CNAME mcp.example.com -> p.foro.sh" in result.stdout
+
+
+def test_domain_verify_fails_until_the_record_is_live(logged_in, api):
+    result = runner.invoke(app, ["domain", "verify", "--project", "p"])
+    assert result.exit_code == 1
+    assert api[-1][:2] == ("POST", "/api/projects/p/domain/verify")
+
+
+def test_domain_verify_never_rechecks_a_verified_domain(logged_in, monkeypatch):
+    calls = []
+    row = {"url": "https://p.foro.sh", "custom_domain": {"domain": "d.example", "status": "verified", "serving": True}}
+
+    def request(method, path, **kwargs):
+        calls.append((method, path))
+        return row
+
+    monkeypatch.setattr(_api, "request", request)
+    result = runner.invoke(app, ["domain", "verify", "--project", "p"])
+    assert result.exit_code == 0, result.stdout
+    assert calls == [("GET", "/api/projects/p")]

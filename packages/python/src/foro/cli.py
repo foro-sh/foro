@@ -10,7 +10,7 @@ import uuid
 import webbrowser
 from datetime import datetime, timedelta, timezone
 from importlib.metadata import version
-from urllib.parse import quote
+from urllib.parse import quote, urlparse
 from pathlib import Path
 from typing import Optional
 
@@ -1011,6 +1011,10 @@ def projects_show(
         typer.echo(f"  Auto-deploy: {'on' if row.get('auto_deploy') else 'off'}")
     typer.echo(f"  URL:     {normalize_url(row['url'])}")
     typer.echo(f"  Auth:    {row.get('auth_mode')}")
+    domain = row.get("custom_domain") or {}
+    if domain.get("domain"):
+        serving = ", serving" if domain.get("serving") else ""
+        typer.echo(f"  Domain:  {domain['domain']} ({domain.get('status')}{serving})")
     if history:
         last = history[0]
         typer.echo(f"  Last deploy: {last['status']} at {last['created_at']} ({last['id'][:8]})")
@@ -1247,6 +1251,27 @@ def projects_access(
     typer.secho(f"✓ {slug} now uses {mode} auth; a running server restarts if anything changed", fg=typer.colors.GREEN)
     if mode == "token":
         typer.echo("  its bearer token is in the dashboard under the project's settings")
+
+
+@projects_app.command("delete")
+def projects_delete(
+    path: Path = typer.Argument(Path("."), help="Linked repo directory (default: current)."),
+    project: Optional[str] = typer.Option(None, "--project", help="Delete this slug."),
+    confirm: Optional[str] = typer.Option(None, "--confirm", help="The slug again, to skip the prompt."),
+) -> None:
+    """Permanently delete a project: its server, logs, secrets, deployments and slug."""
+    host, token, slug, workspace = _resolve(path, project)
+    if confirm is None:
+        typer.echo(f"This deletes {slug} for good: its URL stops serving and the slug is released.")
+        confirm = typer.prompt("Type the slug to confirm", default="", show_default=False)
+    if confirm != slug:
+        typer.secho(f"✗ not deleted: the confirmation must be {slug}", fg=typer.colors.RED)
+        raise typer.Exit(code=1)
+    _call(host, token, "DELETE", f"/api/projects/{slug}", "delete the project", workspace=workspace)
+    typer.secho(f"✓ deleted {slug}", fg=typer.colors.GREEN)
+    link = _project_link.load(path, host)
+    if link and link.slug == slug:
+        _project_link.delete(path)
 
 
 @projects_app.command("create")
@@ -1512,3 +1537,75 @@ def connect(
     typer.echo(f"ChatGPT: Settings → Apps & Connectors → Create, with MCP server URL {url}")
     typer.echo(f"Claude:  Settings → Connectors → Add custom connector, with URL {url}")
     typer.echo(f'Cursor:  .cursor/mcp.json: {{"mcpServers": {{"{slug}": {{"url": "{url}"}}}}}}')
+
+
+domain_app = typer.Typer(help="Serve a project on a domain you own.", no_args_is_help=True)
+app.add_typer(domain_app, name="domain")
+
+
+def _print_records(row: dict, state: dict) -> None:
+    if state.get("verification_record") and state.get("verification_value"):
+        typer.echo(f"  TXT   {state['verification_record']} -> {state['verification_value']}")
+    typer.echo(f"  CNAME {state['domain']} -> {urlparse(normalize_url(row['url'])).hostname}")
+    typer.echo("For an apex domain (no subdomain), use ALIAS/CNAME flattening to the same target.")
+
+
+@domain_app.command("set")
+def domain_set(
+    domain: str = typer.Argument(..., help="A hostname you own, e.g. mcp.example.com."),
+    path: Path = typer.Argument(Path("."), help="Linked repo directory (default: current)."),
+    project: Optional[str] = typer.Option(None, "--project", help="Change this slug."),
+) -> None:
+    """Attach a domain (Starter plan and up) and print the DNS records to add."""
+    host, token, slug, workspace = _resolve(path, project)
+    row = _call(host, token, "GET", f"/api/projects/{slug}", "read the project", workspace=workspace)
+    state = _call(
+        host, token, "PUT", f"/api/projects/{slug}/domain", "set the domain",
+        workspace=workspace, body={"domain": domain},
+    )
+    if state["status"] == "verified":
+        typer.secho(f"✓ {state['domain']} is already verified on {slug}", fg=typer.colors.GREEN)
+        if not state.get("serving"):
+            _print_records(row, state)
+            typer.echo("It starts serving after the next deploy, once the CNAME is live.")
+        return
+    typer.secho(f"✓ {state['domain']} set on {slug} ({state['status']}). Add at your DNS provider:", fg=typer.colors.GREEN)
+    _print_records(row, state)
+    typer.echo(f"Then `foro domain verify --project {slug}`. DNS can take a few minutes to propagate.")
+
+
+@domain_app.command("verify")
+def domain_verify(
+    path: Path = typer.Argument(Path("."), help="Linked repo directory (default: current)."),
+    project: Optional[str] = typer.Option(None, "--project", help="Verify this slug's domain."),
+) -> None:
+    """Check the domain's DNS TXT record; once verified, the next deploy serves it."""
+    host, token, slug, workspace = _resolve(path, project)
+    row = _call(host, token, "GET", f"/api/projects/{slug}", "read the project", workspace=workspace)
+    state = row["custom_domain"]
+    # Never re-check a verified domain, like the dashboard: a DNS hiccup would demote it.
+    if state["status"] != "verified":
+        state = _call(
+            host, token, "POST", f"/api/projects/{slug}/domain/verify", "verify the domain", workspace=workspace
+        )
+    if state["status"] != "verified":
+        typer.secho(f"✗ the TXT record for {state['domain']} isn't visible yet. Check:", fg=typer.colors.RED)
+        _print_records(row, state)
+        raise typer.Exit(code=1)
+    if state.get("serving"):
+        typer.secho(f"✓ {state['domain']} is verified and serving", fg=typer.colors.GREEN)
+        return
+    typer.secho(f"✓ {state['domain']} is verified. Make sure the CNAME is live:", fg=typer.colors.GREEN)
+    _print_records(row, state)
+    typer.echo("It starts serving after the next deploy.")
+
+
+@domain_app.command("remove")
+def domain_remove(
+    path: Path = typer.Argument(Path("."), help="Linked repo directory (default: current)."),
+    project: Optional[str] = typer.Option(None, "--project", help="Change this slug."),
+) -> None:
+    """Detach the custom domain. Its routing stops on the next deploy; the foro.sh URL is unaffected."""
+    host, token, slug, workspace = _resolve(path, project)
+    _call(host, token, "DELETE", f"/api/projects/{slug}/domain", "remove the domain", workspace=workspace)
+    typer.secho(f"✓ removed the custom domain from {slug}; it stops serving on the next deploy", fg=typer.colors.GREEN)
