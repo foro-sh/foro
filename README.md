@@ -58,7 +58,7 @@ tooling it never runs.
 | `foro auth` | `login`, `status`, `logout`, `token` for [foro.sh](https://foro.sh) |
 | `foro deploy [path]` | Ship the directory to foro.sh and stream the build |
 | `foro logs [path]` | Read runtime, build or deploy logs (`-f` to follow, `--contains` to search, `--summary` to digest) |
-| `foro projects` | List, show or create projects, and turn auto-deploy on or off |
+| `foro projects` | List, show or create projects, turn auto-deploy on or off, and change access |
 | `foro deployments` | List deployments or show one; `foro rollback` and `foro cancel` act on them |
 | `foro workspace` | List, switch, create or rename workspaces |
 | `foro templates` / `foro repos` | What a new project can start from |

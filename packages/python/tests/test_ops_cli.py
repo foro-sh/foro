@@ -30,6 +30,7 @@ def api(monkeypatch):
         ("GET", "/api/projects/p/logs?q=%22a%5C%22b%22"): {"lines": [{"line": "hit"}]},
         ("GET", "/api/projects/p/metrics/sessions/a%2Fb"): {"calls": []},
         ("PATCH", "/api/workspaces"): {"id": ME["workspaces"][1]["id"], "name": "Renamed"},
+        ("PATCH", "/api/projects/p/auth-mode"): None,
     }
 
     def request(method, path, *, host, token=None, body=None, timeout=None, workspace=None):
@@ -81,4 +82,17 @@ def test_until_takes_a_utc_offset(logged_in, api):
 def test_window_filters_are_refused_where_they_would_be_ignored(logged_in, api):
     result = runner.invoke(app, ["logs", "--project", "p", "--follow", "--contains", "x"])
     assert result.exit_code == 1
+    assert not api
+
+
+def test_access_sends_oauth_scopes(logged_in, api):
+    result = runner.invoke(app, ["projects", "access", "oauth", "--project", "p", "--scope", "read", "--scope", "write"])
+    assert result.exit_code == 0, result.stdout
+    assert api[-1][::3] == ("PATCH", {"auth_mode": "oauth", "oauth_required_scopes": ["read", "write"]})
+
+
+def test_going_public_is_dashboard_only(logged_in, api):
+    result = runner.invoke(app, ["projects", "access", "none", "--project", "p"])
+    assert result.exit_code == 1
+    assert "dashboard" in result.stdout
     assert not api
