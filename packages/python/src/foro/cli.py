@@ -1014,7 +1014,7 @@ def projects_show(
     domain = row.get("custom_domain") or {}
     if domain.get("domain"):
         serving = ", serving" if domain.get("serving") else ""
-        typer.echo(f"  Domain:  {domain['domain']} ({domain['status']}{serving})")
+        typer.echo(f"  Domain:  {domain['domain']} ({domain.get('status')}{serving})")
     if history:
         last = history[0]
         typer.echo(f"  Last deploy: {last['status']} at {last['created_at']} ({last['id'][:8]})")
@@ -1546,8 +1546,8 @@ app.add_typer(domain_app, name="domain")
 def _print_records(row: dict, state: dict) -> None:
     if state.get("verification_record") and state.get("verification_value"):
         typer.echo(f"  TXT   {state['verification_record']} -> {state['verification_value']}")
-    typer.echo(f"  CNAME {state['domain']} -> {urlparse(row['url']).hostname}")
-    typer.echo("An apex domain cannot take a CNAME: use ALIAS/CNAME flattening to the same target.")
+    typer.echo(f"  CNAME {state['domain']} -> {urlparse(normalize_url(row['url'])).hostname}")
+    typer.echo("For an apex domain (no subdomain), use ALIAS/CNAME flattening to the same target.")
 
 
 @domain_app.command("set")
@@ -1565,10 +1565,13 @@ def domain_set(
     )
     if state["status"] == "verified":
         typer.secho(f"✓ {state['domain']} is already verified on {slug}", fg=typer.colors.GREEN)
+        if not state.get("serving"):
+            _print_records(row, state)
+            typer.echo("It starts serving after the next deploy, once the CNAME is live.")
         return
     typer.secho(f"✓ {state['domain']} set on {slug} ({state['status']}). Add at your DNS provider:", fg=typer.colors.GREEN)
     _print_records(row, state)
-    typer.echo("Then `foro domain verify`. DNS can take a few minutes to propagate.")
+    typer.echo(f"Then `foro domain verify --project {slug}`. DNS can take a few minutes to propagate.")
 
 
 @domain_app.command("verify")
