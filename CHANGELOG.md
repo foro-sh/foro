@@ -7,6 +7,19 @@
 * docs(python): document foro dev inspector ([ec9784e](https://github.com/foro-sh/foro/commit/ec9784e))
 * feat(python): launch MCP Inspector from foro dev ([01653b9](https://github.com/foro-sh/foro/commit/01653b9))
 
+## [0.21.0](https://github.com/foro-sh/foro/compare/v0.20.0...v0.21.0) (2026-12-11)
+
+
+### Features
+
+* **python:** add foro projects delete and foro domain ([7b77b80](https://github.com/foro-sh/foro/commit/7b77b808245378a42b17360c72b8a6542b5ef04b))
+* **python:** add foro projects delete and foro domain ([1a53e80](https://github.com/foro-sh/foro/commit/1a53e80ee125d8be9c8fae4bebec2b0ca21cef8e))
+
+
+### Bug Fixes
+
+* **python:** show DNS records for a verified domain that isn't serving ([292108f](https://github.com/foro-sh/foro/commit/292108f8f0e97109ac3388e6f444d2abb76bef75))
+
 ## [0.20.0](https://github.com/foro-sh/foro/compare/v0.19.0...v0.20.0) (2026-12-11)
 
 
