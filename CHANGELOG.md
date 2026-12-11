@@ -7,6 +7,19 @@
 * docs(python): document foro dev inspector ([ec9784e](https://github.com/foro-sh/foro/commit/ec9784e))
 * feat(python): launch MCP Inspector from foro dev ([01653b9](https://github.com/foro-sh/foro/commit/01653b9))
 
+## [0.20.0](https://github.com/foro-sh/foro/compare/v0.19.0...v0.20.0) (2026-12-11)
+
+
+### Features
+
+* **python:** add foro projects access ([22a1632](https://github.com/foro-sh/foro/commit/22a163295d551953b2ef9a2ae4a725e1e53d3ebd))
+* **python:** add foro projects access ([be32b6c](https://github.com/foro-sh/foro/commit/be32b6c719648f20d46c2e740fa12b34984ab7cc))
+
+
+### Bug Fixes
+
+* **python:** split space-separated scopes and accept any mode case ([15dfd79](https://github.com/foro-sh/foro/commit/15dfd79a1beaf7476567e3dcd3fb021f886d02df))
+
 ## [0.19.0](https://github.com/foro-sh/foro/compare/v0.18.0...v0.19.0) (2026-10-28)
 
 
