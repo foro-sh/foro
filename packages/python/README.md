@@ -55,6 +55,7 @@ Install once with `uv tool install foro`, or run ad-hoc with
 | `foro rollback <deployment>` / `foro cancel` | Redeploy an earlier deployment's commit, or stop one still building |
 | `foro projects create` | Create a project from a template (`--template --name`) or a repo (`--repo --branch`) |
 | `foro projects auto-deploy <on\|off>` | Deploy on every push to a repo project's branch, or only on request |
+| `foro projects access <token\|oauth>` | Require a bearer token or OAuth sign-in (`--scope` to require scopes); making a server public is dashboard-only |
 | `foro templates` / `foro repos` | What `foro projects create` can start from |
 | `foro workspace <list\|use\|create\|rename>` | See, switch, create or rename workspaces |
 | `foro metrics` / `foro usage` / `foro sessions [id]` | Calls, errors and latency; callers by client and the plan cap; per-session call traces |

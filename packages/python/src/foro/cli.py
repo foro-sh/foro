@@ -1210,6 +1210,45 @@ def projects_auto_deploy(
     typer.secho(f"✓ auto-deploy is {state} for {slug}", fg=typer.colors.GREEN)
 
 
+@projects_app.command("access")
+def projects_access(
+    mode: str = typer.Argument(..., help="token or oauth. Making a server public is dashboard-only."),
+    path: Path = typer.Argument(Path("."), help="Linked repo directory (default: current)."),
+    project: Optional[str] = typer.Option(None, "--project", help="Change this slug."),
+    scopes: Optional[list[str]] = typer.Option(
+        None, "--scope", help="With oauth: scopes callers' tokens must carry. Repeatable; leaving it out requires none."
+    ),
+) -> None:
+    """Require a bearer token or OAuth sign-in to call the server."""
+    mode = mode.lower()
+    # OAuth scopes are space-delimited (RFC 6749 3.3), so `--scope "read write"` means two scopes.
+    scopes = [s for arg in scopes or [] for s in arg.split()]
+    # Agents drive this CLI, so opening a server to anyone takes a person's click in the dashboard.
+    if mode == "none":
+        typer.secho(
+            "✗ making a server public is confirmed in the dashboard: the project's Settings tab",
+            fg=typer.colors.RED,
+        )
+        raise typer.Exit(code=1)
+    if mode not in ("token", "oauth"):
+        typer.secho("✗ mode must be token or oauth", fg=typer.colors.RED)
+        raise typer.Exit(code=1)
+    if scopes and mode != "oauth":
+        typer.secho("✗ --scope only applies to oauth", fg=typer.colors.RED)
+        raise typer.Exit(code=1)
+    host, token, slug, workspace = _resolve(path, project)
+    body: dict = {"auth_mode": mode}
+    if scopes:
+        body["oauth_required_scopes"] = scopes
+    _call(
+        host, token, "PATCH", f"/api/projects/{slug}/auth-mode", "change access",
+        workspace=workspace, body=body,
+    )
+    typer.secho(f"✓ {slug} now uses {mode} auth; a running server restarts if anything changed", fg=typer.colors.GREEN)
+    if mode == "token":
+        typer.echo("  its bearer token is in the dashboard under the project's settings")
+
+
 @projects_app.command("create")
 def projects_create(
     template: Optional[str] = typer.Option(None, "--template", help="Template id (`foro templates`)."),
