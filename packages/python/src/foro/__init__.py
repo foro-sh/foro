@@ -87,7 +87,7 @@ def secret(name: str) -> str:
     except KeyError:
         raise RuntimeError(
             f"Secret {name!r} is not set. Add it in your project's "
-            f"Secrets tab in the foro.sh dashboard."
+            f"Environment tab in the foro.sh dashboard."
         ) from None
 
 

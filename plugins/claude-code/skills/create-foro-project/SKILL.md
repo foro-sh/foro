@@ -25,7 +25,7 @@ anything:
    scaffolds Python, so for Node write the server and let its `package.json`
    describe it.
 2. **Secrets go in the dashboard, never in the repo.** API keys and tokens are
-   added in the project's Secrets tab on the foro.sh dashboard and arrive as
+   added in the project's Environment tab on the foro.sh dashboard and arrive as
    environment variables at deploy time. Never commit a secret, never put one
    in a config file. In code, read them with `foro.secret("NAME")`, which raises
    a dashboard-actionable error when the secret is unset.
