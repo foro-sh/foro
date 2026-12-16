@@ -101,7 +101,7 @@ Read the warnings. Two show up often on existing repos:
 ### 5. Move secrets out of the repo
 
 An existing server usually reads config from a `.env` file or hardcoded
-constants. On foro.sh, secrets are added in the dashboard's Secrets tab and
+constants. On foro.sh, secrets are added in the dashboard's Environment tab and
 arrive as environment variables. Read them with `foro.secret("NAME")`, which
 raises a dashboard-actionable error when unset. A local `.env` still works for
 `foro dev` — it is a local convenience only, and must not be committed.

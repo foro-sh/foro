@@ -45,7 +45,7 @@ recently deployed server is normal, not a symptom.
    server: the one calling `foro.run(...)` in Python, `main` in `package.json`.
    Shows up in `--deploy` as a start failure.
 3. **Unset secret** — the code reads `NAME` but it was never added in the
-   dashboard's Secrets tab. The error names the key; add it and redeploy.
+   dashboard's Environment tab. The error names the key; add it and redeploy.
 4. **Server doesn't bind correctly** — it must listen on `0.0.0.0:$PORT`,
    which `foro.run()` does for you. A hand-rolled server on `127.0.0.1` or a
    fixed port shows up in `--deploy` as a health-check timeout on a container

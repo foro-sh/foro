@@ -70,7 +70,7 @@ happening: the contract is being inferred from live responses, so anything the
 samples didn't show (errors, pagination, optional fields) is a guess until seen.
 
 In the foro.sh builder the key never reaches a command. Name it with
-`declare_env` and have the user fill it in on the Secrets tab, deploy a tool
+`declare_env` and have the user fill it in on the Environment tab, deploy a tool
 that makes the one request and returns a trimmed sample of the response, and
 call it with `call_own_tool`, whose output is capped. Delete that tool once the
 shape is known: it hands any client raw upstream access under the user's key.
@@ -131,7 +131,7 @@ Where `jq` is installed it does the same in less typing, e.g.
 ## 5. Wire it up
 
 - **The key is a secret.** Locally it lives in `.env`, which is never
-  committed. Deployed, it's set in the foro.sh dashboard's Secrets tab. Read it
+  committed. Deployed, it's set in the foro.sh dashboard's Environment tab. Read it
   from the environment at call time (`foro.secret("NAME")` in Python).
 - One tool per distinct job, not one per endpoint, and return what the model
   needs rather than the whole upstream payload. `design-mcp-tools` covers both.
