@@ -52,8 +52,9 @@ code and the URL verbatim, say you are waiting on their approval, and continue
 only once it succeeds. Do not invent a token, and do not report progress you
 haven't seen.
 
-The token is scoped to the workspace chosen at approval time. A user with two
-workspaces logs in twice; there is no workspace-switch command.
+One login covers every workspace on the account. With more than one,
+`uvx foro workspace use <name>` sets the default, and `--workspace <name>`
+overrides it for a single command.
 
 ## 2. Deploy
 
