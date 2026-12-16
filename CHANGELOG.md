@@ -7,6 +7,23 @@
 * docs(python): document foro dev inspector ([ec9784e](https://github.com/foro-sh/foro/commit/ec9784e))
 * feat(python): launch MCP Inspector from foro dev ([01653b9](https://github.com/foro-sh/foro/commit/01653b9))
 
+## [0.21.0](https://github.com/foro-sh/foro/compare/v0.20.0...v0.21.0) (2026-12-16)
+
+
+### Features
+
+* **python:** add foro projects delete and foro domain ([7b77b80](https://github.com/foro-sh/foro/commit/7b77b808245378a42b17360c72b8a6542b5ef04b))
+* **python:** add foro projects delete and foro domain ([1a53e80](https://github.com/foro-sh/foro/commit/1a53e80ee125d8be9c8fae4bebec2b0ca21cef8e))
+
+
+### Bug Fixes
+
+* merge [#170](https://github.com/foro-sh/foro/issues/170) name the dashboard's Environment tab ([232f877](https://github.com/foro-sh/foro/commit/232f87742f8b1f98916c74d8f4f054c8f6cb3c82))
+* name the dashboard's Environment tab, not Secrets tab ([8e1a9fd](https://github.com/foro-sh/foro/commit/8e1a9fd69fdad58b5ff909b546296b4aca6915a7))
+* **python:** show DNS records for a verified domain that isn't serving ([292108f](https://github.com/foro-sh/foro/commit/292108f8f0e97109ac3388e6f444d2abb76bef75))
+* **skills:** describe per-command workspace resolution in deploy-to-foro ([be7a055](https://github.com/foro-sh/foro/commit/be7a0550baef312925566ce74256b9b142ecb60c))
+* **skills:** merge [#169](https://github.com/foro-sh/foro/issues/169) describe per-command workspace resolution ([feee29b](https://github.com/foro-sh/foro/commit/feee29b050bc5833d38ef279284d307f64369fcd))
+
 ## [0.20.0](https://github.com/foro-sh/foro/compare/v0.19.0...v0.20.0) (2026-12-11)
 
 
